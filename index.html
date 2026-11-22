@@ -261,6 +261,35 @@ body.onhome #statusBox,body.onhome .figs,body.onhome .ticker,body.onhome #annBar
 .forexonly{display:none!important}body.onforex .forexonly{display:flex!important}
 body.onforex nav.side>button[data-t]:not(.forexonly):not(#navHelp):not(#navShop):not(#navAdmin),body.onforex .modesw,body.onforex .modehint,body.onforex #btnOpenConnect,body.onforex #acctBox,body.onforex #todayCard,body.onforex #paperCard,body.onforex .feedrow{display:none!important}
 .navsoon{padding:6px 12px;font-size:12px;color:var(--mut)}
+.fxhead{margin:2px 0 16px}.fxhead h2{margin:0;font-size:22px}.fxhead p{margin:4px 0 0;color:var(--mut);font-size:13.5px}
+.fxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.fxtile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:18px;min-height:150px;transition:border-color .15s,transform .15s}
+.fxtile:hover{border-color:#f0a63a;transform:translateY(-2px)}
+.fxtile .fi{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(240,166,58,.12);color:#f0a63a}
+.fxtile .fi svg{width:24px;height:24px}
+.fxtile b{font-size:16px}.fxtile span{color:var(--mut);font-size:13px;line-height:1.45}
+.fxtile .fc{margin-top:auto;font-size:12px;font-weight:700;color:#f0a63a}
+.fxcourses{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.fxc{background:var(--surf);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.fxc .cv{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;object-position:top;background:#fff;border:0;padding:0;cursor:pointer}
+.fxc .cv img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.fxc .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.fxc h3{margin:0;font-size:15.5px}.fxc p{margin:0;color:var(--mut);font-size:13px;line-height:1.45}
+.fxc .meta{font-size:12px;color:var(--dim)}
+.fxc .acts{display:flex;gap:8px;margin-top:auto;padding-top:8px}
+.fxc .acts .btn{flex:1;text-align:center;text-decoration:none;font-size:13.5px}
+.btn.gh{background:var(--surf2);border:1px solid var(--line2);color:var(--txt)}.btn.gh:hover{border-color:var(--acc2)}
+.fxrbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);padding:6px 0 10px}
+.fxrbar .t{font-weight:700;flex:1;min-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fxrbar .pg{color:var(--mut);font-size:12.5px}
+.fxrbar .btn{padding:7px 12px;font-size:13px;text-decoration:none}
+#fxPages{overflow-x:auto;padding-bottom:40px}
+#fxPagesIn{margin:0 auto;max-width:900px;display:flex;flex-direction:column;gap:12px}
+.fxpg{position:relative;background:#fff;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.35);width:100%}
+.fxpg canvas{display:block;width:100%;height:100%;border-radius:6px}
+.fxpg .n{position:absolute;right:8px;bottom:6px;font-size:11px;color:#667;background:rgba(255,255,255,.8);border-radius:6px;padding:1px 6px}
+.fxwait{color:var(--mut);padding:30px;text-align:center}
+@media(max-width:600px){.fxrbar .t,.fxrbar .pg{display:none}.fxrbar{justify-content:space-between}.fxrbar #fxrBack{margin-right:auto}.fxhead h2{font-size:20px}}
 .sitesw{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;min-width:0;background:var(--surf);border:1px solid var(--line2);border-radius:11px;padding:3px;margin:0 2px 8px}
 .sitesw button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;border:0;background:none;border-radius:8px;padding:7px 2px;font-weight:800;font-size:11.5px;line-height:1.1;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sitesw button svg,.sitesw button img{width:18px;height:18px;flex:none}
@@ -505,8 +534,13 @@ body.introon{overflow:hidden}
     <button data-t="rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Risk rules<span class="newtag">NEW</span></button>
     <button data-t="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg>Open an account</button>
     <button data-t="admin" id="navAdmin" class="hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Admin</button>
+    <button data-t="fxhub" id="navFxHub" class="forexonly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Forex home</button>
     <button data-t="forex" id="navJournal" class="forexonly"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWMyNDMxIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBiMGUxMyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZ29sZCIgeDE9IjAiIHkxPSIxIiB4Mj0iMCIgeTI9IjAiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkOTgyMmIiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZjMzVjIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExNiIgZmlsbD0idXJsKCNiZykiLz4KICA8cmVjdCB4PSIxMCIgeT0iMTAiIHdpZHRoPSI0OTIiIGhlaWdodD0iNDkyIiByeD0iMTA4IiBmaWxsPSJub25lIiBzdHJva2U9IiNmMGE2M2EiIHN0cm9rZS1vcGFjaXR5PSIuMjIiIHN0cm9rZS13aWR0aD0iNCIvPgogIDwhLS0gdGhyZWUgcmlzaW5nIGNhbmRsZXM6IHRoZSAidHJpbyIgLS0+CiAgPGcgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgIDxsaW5lIHgxPSIxNjAiIHkxPSIyMzIiIHgyPSIxNjAiIHkyPSIzOTIiIHN0cm9rZT0iIzdkNjQ0MCIgc3Ryb2tlLXdpZHRoPSIxMiIvPgogICAgPHJlY3QgeD0iMTI4IiB5PSIyNzAiIHdpZHRoPSI2NCIgaGVpZ2h0PSI5NiIgcng9IjEwIiBmaWxsPSIjN2Q2NDQwIi8+CiAgICA8bGluZSB4MT0iMjU2IiB5MT0iMTY4IiB4Mj0iMjU2IiB5Mj0iMzYwIiBzdHJva2U9IiNjNDg2MmYiIHN0cm9rZS13aWR0aD0iMTIiLz4KICAgIDxyZWN0IHg9IjIyNCIgeT0iMjA0IiB3aWR0aD0iNjQiIGhlaWdodD0iMTIyIiByeD0iMTAiIGZpbGw9IiNjNDg2MmYiLz4KICAgIDxsaW5lIHgxPSIzNTIiIHkxPSI5NiIgeDI9IjM1MiIgeTI9IjMwMCIgc3Ryb2tlPSJ1cmwoI2dvbGQpIiBzdHJva2Utd2lkdGg9IjEyIi8+CiAgICA8cmVjdCB4PSIzMjAiIHk9IjEyOCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjE0MiIgcng9IjEwIiBmaWxsPSJ1cmwoI2dvbGQpIi8+CiAgPC9nPgogIDwhLS0gbGVkZ2VyIGJhc2VsaW5lIC0tPgogIDxyZWN0IHg9IjExMiIgeT0iNDE0IiB3aWR0aD0iMjg4IiBoZWlnaHQ9IjE0IiByeD0iNyIgZmlsbD0iI2YwYTYzYSIgZmlsbC1vcGFjaXR5PSIuOSIvPgo8L3N2Zz4K" alt="" width="18" height="18">Trading Journal</button>
-    <div class="forexonly navsoon">More forex tools coming</div>
+    <button data-t="fxlearn" id="navFxLearn" class="forexonly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg>Trading courses</button>
+    <button class="forexonly" data-fxgo="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>Calculators</button>
+    <button class="forexonly" data-fxgo="sessions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Market sessions</button>
+    <button class="forexonly" data-fxgo="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></svg>Daily notes</button>
+    <button class="forexonly" data-fxgo="eas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4"/><circle cx="9.5" cy="13" r="1"/><circle cx="14.5" cy="13" r="1"/><path d="M9 17h6"/></svg>EAs</button>
     <button data-t="home" data-anchor="faq" id="navHelp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg>Help &amp; FAQ</button>
     <button data-t="home" id="navShop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-2 8H8z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>Home &amp; EA shop</button>
   </nav>
@@ -632,6 +666,38 @@ body.introon{overflow:hidden}
     <div class="tab hide" id="t-forex">
       <div id="fxMsg" class="card hide"></div>
       <iframe id="journalFrame" title="Triozizz Journal" allow="clipboard-write" style="width:100%;height:calc(100vh - 110px);min-height:560px;border:0;border-radius:16px;background:#0d1015;display:block"></iframe>
+    </div>
+
+    <!-- FOREX HOME: lists every forex tool -->
+    <div class="tab hide" id="t-fxhub">
+      <div class="fxhead"><h2>Forex</h2><p>Choose what you want to open.</p></div>
+      <div class="fxgrid">
+        <button class="fxtile" data-fxgo="journal"><div class="fi"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWMyNDMxIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBiMGUxMyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZ29sZCIgeDE9IjAiIHkxPSIxIiB4Mj0iMCIgeTI9IjAiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkOTgyMmIiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZjMzVjIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExNiIgZmlsbD0idXJsKCNiZykiLz4KICA8cmVjdCB4PSIxMCIgeT0iMTAiIHdpZHRoPSI0OTIiIGhlaWdodD0iNDkyIiByeD0iMTA4IiBmaWxsPSJub25lIiBzdHJva2U9IiNmMGE2M2EiIHN0cm9rZS1vcGFjaXR5PSIuMjIiIHN0cm9rZS13aWR0aD0iNCIvPgogIDwhLS0gdGhyZWUgcmlzaW5nIGNhbmRsZXM6IHRoZSAidHJpbyIgLS0+CiAgPGcgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgIDxsaW5lIHgxPSIxNjAiIHkxPSIyMzIiIHgyPSIxNjAiIHkyPSIzOTIiIHN0cm9rZT0iIzdkNjQ0MCIgc3Ryb2tlLXdpZHRoPSIxMiIvPgogICAgPHJlY3QgeD0iMTI4IiB5PSIyNzAiIHdpZHRoPSI2NCIgaGVpZ2h0PSI5NiIgcng9IjEwIiBmaWxsPSIjN2Q2NDQwIi8+CiAgICA8bGluZSB4MT0iMjU2IiB5MT0iMTY4IiB4Mj0iMjU2IiB5Mj0iMzYwIiBzdHJva2U9IiNjNDg2MmYiIHN0cm9rZS13aWR0aD0iMTIiLz4KICAgIDxyZWN0IHg9IjIyNCIgeT0iMjA0IiB3aWR0aD0iNjQiIGhlaWdodD0iMTIyIiByeD0iMTAiIGZpbGw9IiNjNDg2MmYiLz4KICAgIDxsaW5lIHgxPSIzNTIiIHkxPSI5NiIgeDI9IjM1MiIgeTI9IjMwMCIgc3Ryb2tlPSJ1cmwoI2dvbGQpIiBzdHJva2Utd2lkdGg9IjEyIi8+CiAgICA8cmVjdCB4PSIzMjAiIHk9IjEyOCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjE0MiIgcng9IjEwIiBmaWxsPSJ1cmwoI2dvbGQpIi8+CiAgPC9nPgogIDwhLS0gbGVkZ2VyIGJhc2VsaW5lIC0tPgogIDxyZWN0IHg9IjExMiIgeT0iNDE0IiB3aWR0aD0iMjg4IiBoZWlnaHQ9IjE0IiByeD0iNyIgZmlsbD0iI2YwYTYzYSIgZmlsbC1vcGFjaXR5PSIuOSIvPgo8L3N2Zz4K" alt="" width="30" height="30"></div><b>Trading Journal</b><span>Record your MT5 and forex trades, see your results and keep your trading plan.</span><div class="fc">Open journal →</div></button>
+        <button class="fxtile" data-fxgo="learn"><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></div><b>Trading courses</b><span>Read the TRIOZIZZFX guides here or download them as PDF.</span><div class="fc" id="fxCourseCount">Open courses →</div></button>
+        <button class="fxtile" data-fxgo="tools"><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></div><b>Calculators</b><span>Lot size, pip counter, reward : risk and margin calculators.</span><div class="fc">Open calculators →</div></button>
+        <button class="fxtile" data-fxgo="sessions"><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><b>Market sessions</b><span>Sydney, Tokyo, London and New York hours in your own time, live.</span><div class="fc">Open sessions →</div></button>
+        <button class="fxtile" data-fxgo="notes"><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></svg></div><b>Daily notes</b><span>Write what you saw and learned each trading day.</span><div class="fc">Open notes →</div></button>
+        <button class="fxtile" data-fxgo="eas"><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4"/><circle cx="9.5" cy="13" r="1"/><circle cx="14.5" cy="13" r="1"/><path d="M9 17h6"/></svg></div><b>EAs</b><span>TRIOZIZZFX Expert Advisors for MT5 in the shop.</span><div class="fc">Open EA shop →</div></button>
+      </div>
+    </div>
+
+    <!-- FOREX: trading courses -->
+    <div class="tab hide" id="t-fxlearn">
+      <div class="fxhead"><h2>Trading courses</h2><p>Tap <b>Read</b> to open a guide here, or <b>Download</b> to save the PDF on your device.</p></div>
+      <div class="fxcourses" id="fxCourseList"></div>
+    </div>
+
+    <!-- FOREX: in-site PDF reader -->
+    <div class="tab hide" id="t-fxread">
+      <div class="fxrbar">
+        <button class="btn gh" id="fxrBack" type="button">← Courses</button>
+        <div class="t" id="fxrTitle"></div>
+        <span class="pg" id="fxrPg"></span>
+        <button class="btn gh" id="fxrOut" type="button" aria-label="Zoom out">−</button>
+        <button class="btn gh" id="fxrIn" type="button" aria-label="Zoom in">+</button>
+        <a class="btn pri" id="fxrDl" href="#" download>Download</a>
+      </div>
+      <div id="fxPages"><div id="fxPagesIn"></div></div>
     </div>
 
     <div class="tab hide" id="t-home">
@@ -4052,9 +4118,9 @@ function homeLoad(){
   const pre=`<script>window.TZ_PARENT_PROTO=${JSON.stringify(location.protocol)};window.TZ_PP_RETURN=${JSON.stringify(HOME.pp||"")};window.TZ_ANCHOR=${JSON.stringify(HOME.anchor||"")};<\/script>`;HOME.anchor="";
   $("homeFrame").srcdoc=html.replace("<head>","<head>"+pre);
 }
-const SITE_OF=t=>t==="home"?"home":t==="forex"?"forex":"app";
+const FX_TABS=["forex","fxhub","fxlearn","fxread"];const SITE_OF=t=>t==="home"?"home":FX_TABS.includes(t)?"forex":"app";
 function siteSw(t){const k=SITE_OF(t);document.querySelectorAll(".sitesw button").forEach(b=>b.classList.toggle("on",b.dataset.site===k))}
-document.querySelectorAll(".sitesw button").forEach(b=>b.onclick=()=>showTab(b.dataset.site==="home"?"home":b.dataset.site==="forex"?"forex":(HOME.lastApp||"engine")));
+document.querySelectorAll(".sitesw button").forEach(b=>b.onclick=()=>showTab(b.dataset.site==="home"?"home":b.dataset.site==="forex"?"fxhub":(HOME.lastApp||"engine")));
 /* Forex section: Triozizz Journal (its own app at /journal/, keeps every trade in the user's account) */
 const FX={loaded:false};
 async function fxLoad(){
@@ -4064,7 +4130,7 @@ async function fxLoad(){
   if(!ON_WEB)return show(`<h2>Triozizz Journal</h2><p class="sub">The journal keeps your MT5 and forex trades in your own account, so it runs on the TRIOZIZZFX website, not in a downloaded copy of the app.</p><a class="btn pri" href="${url}" target="_blank" rel="noopener">Open the Journal</a>`);
   try{const r=await fetch("/journal/config.js",{cache:"no-store"});if(!r.ok)throw 0}
   catch(e){return show(`<h2>Triozizz Journal</h2><p class="sub">The journal isn't on this copy of the website yet. It's published when this site is linked to GitHub in Netlify.</p><a class="btn pri" href="${TZ_SITE}journal/" target="_blank" rel="noopener">Open the Journal on the main site</a>`)}
-  fr.src="/journal/";
+  fr.src="/journal/"+(FX.view?"#"+FX.view:"");FX.view="";
 }
 window.addEventListener("message",e=>{const f=$("homeFrame");if(!f||e.source!==f.contentWindow||!e.data||e.data.tz!=="home")return;
   const go=String(e.data.go||"/");if(go==="/#subscribe"){payGo("mpCard");return}showTab(HOME.lastApp||"engine")});
@@ -4161,8 +4227,8 @@ function payOK(what){if(accHas("binary"))return true;payPrompt(what);return fals
 {const f=sigLoad;sigLoad=function(){if(!accHas("binary"))return;return f.apply(this,arguments)}}
 {const f=top3Enter;top3Enter=function(){if(!accHas("binary"))return;return f.apply(this,arguments)}}
 {const f=showTab;showTab=function(t){f.apply(this,arguments);payTab();if(t==="admin"){admLoad();admExtra()}if(t==="history")hbNote();
-  if(t==="home")homeLoad();else if(t==="forex")fxLoad();else if(t)HOME.lastApp=t;siteSw(t);
-  document.body.classList.toggle("onhome",t==="home"||t==="forex");document.body.classList.toggle("onforex",t==="forex")}}
+  if(t==="home")homeLoad();else if(t==="forex")fxLoad();else if(t&&SITE_OF(t)==="app")HOME.lastApp=t;siteSw(t);
+  document.body.classList.toggle("onhome",t==="home"||SITE_OF(t)==="forex");document.body.classList.toggle("onforex",SITE_OF(t)==="forex")}}
 /* when a plan ends: no new trades */
 function accEnforce(){
   if(accHas("binary"))return;let hit=false;
@@ -4437,7 +4503,7 @@ async function askRun(){
 }
 
 /* ================= wiring ================= */
-const TITLES={accu:"Accumulators",forex:"Forex · Trading Journal",home:"Home & EA shop",admin:"Admin",engine:"Engine",signals:"Signals",history:"History & performance",bots:"XML bots",account:"Open an account",auto:"Auto bot loader",lab:"Strategy Lab",ins:"Insights",rules:"Risk rules",markets:"Markets",copy:"Copy trading"};
+const TITLES={fxhub:"Forex",fxlearn:"Trading courses",fxread:"Reading",accu:"Accumulators",forex:"Forex · Trading Journal",home:"Home & EA shop",admin:"Admin",engine:"Engine",signals:"Signals",history:"History & performance",bots:"XML bots",account:"Open an account",auto:"Auto bot loader",lab:"Strategy Lab",ins:"Insights",rules:"Risk rules",markets:"Markets",copy:"Copy trading"};
 function showTab(t){curTab=t;$("pageTitle").textContent=TITLES[t];
   document.querySelectorAll("nav.side button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   ["engine","signals","accu","history","bots","account","auto","lab","ins","rules","markets","copy","admin","home","forex"].forEach(x=>$("t-"+x).classList.toggle("hide",x!==t));
@@ -4909,6 +4975,93 @@ setInterval(()=>{if(document.hidden)return;if(curTab==="signals"&&!$("tmPanel").
 setInterval(()=>{if(curTab==="accu")acHelper()},10000);
 if(window.__TEST__)window.__tzt=()=>({M,S,A,CP_MAX,curTab,candidates,jumpOU,tickerMsg,allTrades,TM,AC});
 
+
+/* ===== Forex home, trading courses and in-site PDF reader ===== */
+const COURSES=[
+ {id:"smc-ict",file:"smc-ict-complete-visual-guide",title:"SMC & ICT: The Complete Visual Guide",pages:37,mb:"3.0",
+  about:"Market structure, liquidity, fair value gaps, order blocks, sessions and killzones in East Africa Time, and one strategy that ties them together."},
+ {id:"cot",file:"trading-with-the-cot-report",title:"Trading With the COT Report",pages:11,mb:"0.6",
+  about:"Read the weekly Commitments of Traders report, rank currencies, pick the strongest pairs and time entries on the chart."},
+ {id:"sentiment",file:"forex-sentiment-trading",title:"Forex Sentiment Trading",pages:13,mb:"0.8",
+  about:"Read retail positioning and order books, the five sentiment signals, and when to trade against the crowd."}];
+const FXR={doc:null,course:null,zoom:1,obs:null,task:0};
+const crsURL=c=>(ON_WEB?"/":TZ_SITE)+"courses/"+c.file+".pdf";
+function fxGo(k){
+  if(k==="journal")return showTab("forex");
+  if(k==="learn")return showTab("fxlearn");
+  if(k==="eas")return homeGo("shop");
+  /* a Journal page: calculators, sessions or notes */
+  const fr=$("journalFrame");
+  if(FX.loaded&&fr.getAttribute("src")){try{fr.contentWindow.location.hash=k}catch(e){fr.src="/journal/#"+k}}
+  else FX.view=k;
+  showTab("forex");
+}
+document.querySelectorAll("[data-fxgo]").forEach(b=>b.onclick=()=>fxGo(b.dataset.fxgo));
+$("fxCourseCount").textContent=COURSES.length+" guides · Open courses →";
+function fxCourses(){
+  $("fxCourseList").innerHTML=COURSES.map(c=>`<div class="fxc">
+    <button class="cv" type="button" data-read="${c.id}" aria-label="Read ${esc(c.title)}"><img src="${(ON_WEB?"/":TZ_SITE)}courses/${c.file}-cover.jpg" alt="" loading="lazy"></button>
+    <div class="bd"><h3>${esc(c.title)}</h3><p>${esc(c.about)}</p><div class="meta">${c.pages} pages · PDF · ${c.mb} MB</div>
+    <div class="acts"><button class="btn pri" type="button" data-read="${c.id}">Read</button>
+    <a class="btn gh" href="${crsURL(c)}" download="${esc(c.title.replace(/[:&]/g,"").replace(/\s+/g," "))}.pdf">Download</a></div></div></div>`).join("");
+  $("fxCourseList").querySelectorAll("[data-read]").forEach(b=>b.onclick=()=>fxRead(b.dataset.read));
+}
+let PDFJS_P=null;
+function pdfjsLoad(){
+  if(PDFJS_P)return PDFJS_P;
+  PDFJS_P=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="/vendor/pdfjs/pdf.min.js";
+    sc.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc="/vendor/pdfjs/pdf.worker.min.js";ok(window.pdfjsLib)}catch(e){no(e)}};
+    sc.onerror=()=>{PDFJS_P=null;no(new Error("reader"))};document.head.appendChild(sc)});
+  return PDFJS_P;
+}
+async function fxRead(id){
+  const c=COURSES.find(x=>x.id===id);if(!c)return;
+  showTab("fxread");$("fxrTitle").textContent=c.title;$("fxrPg").textContent="";
+  const dl=$("fxrDl");dl.href=crsURL(c);dl.setAttribute("download",c.title.replace(/[:&]/g,"").replace(/\s+/g," ")+".pdf");
+  const box=$("fxPagesIn");
+  if(FXR.course===c.id&&FXR.doc)return;
+  fxrClose();FXR.course=c.id;const task=++FXR.task;
+  if(!ON_WEB){box.innerHTML=`<div class="card"><h2>${esc(c.title)}</h2><p class="sub">The reader works on the TRIOZIZZFX website. You can open the guide there or download it.</p><a class="btn pri" href="${TZ_SITE}" target="_blank" rel="noopener">Open the website</a></div>`;return}
+  box.innerHTML='<div class="fxwait">Opening the guide…</div>';
+  try{
+    const lib=await pdfjsLoad();
+    const doc=await lib.getDocument({url:crsURL(c),isEvalSupported:false}).promise;
+    if(task!==FXR.task){doc.destroy();return}
+    FXR.doc=doc;$("fxrPg").textContent=doc.numPages+" pages";
+    const first=await doc.getPage(1);const vp=first.getViewport({scale:1});const ratio=vp.width/vp.height;
+    box.innerHTML="";
+    for(let n=1;n<=doc.numPages;n++){const d=document.createElement("div");d.className="fxpg";d.dataset.n=n;d.style.aspectRatio=ratio;d.innerHTML=`<span class="n">${n} / ${doc.numPages}</span>`;box.appendChild(d)}
+    FXR.obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)fxDraw(e.target,task)}),{root:null,rootMargin:"800px 0px"});
+    box.querySelectorAll(".fxpg").forEach(d=>FXR.obs.observe(d));
+    $("fxPages").scrollLeft=0;window.scrollTo(0,0);
+  }catch(e){
+    if(task!==FXR.task)return;FXR.course=null;
+    box.innerHTML=`<div class="card"><h2>Couldn't open the guide</h2><p class="sub">Check your internet connection and try again, or download the PDF.</p><button class="btn pri" type="button" id="fxrRetry">Try again</button></div>`;
+    $("fxrRetry").onclick=()=>fxRead(id);
+  }
+}
+async function fxDraw(d,task){
+  if(d.dataset.done===String(FXR.zoom)||d.dataset.busy)return;d.dataset.busy="1";
+  try{
+    const pg=await FXR.doc.getPage(+d.dataset.n);if(task!==FXR.task)return;
+    const w=d.clientWidth||600,dpr=Math.min(window.devicePixelRatio||1,2);
+    const vp=pg.getViewport({scale:1});const vs=pg.getViewport({scale:w*dpr/vp.width});
+    const cv=document.createElement("canvas");cv.width=Math.floor(vs.width);cv.height=Math.floor(vs.height);
+    await pg.render({canvasContext:cv.getContext("2d"),viewport:vs}).promise;if(task!==FXR.task)return;
+    d.querySelector("canvas")?.remove();d.prepend(cv);d.dataset.done=String(FXR.zoom);
+  }catch(e){}finally{delete d.dataset.busy}
+}
+function fxZoom(dir){
+  const steps=[1,1.35,1.75,2.25];let i=steps.indexOf(FXR.zoom);i=Math.max(0,Math.min(steps.length-1,i+dir));FXR.zoom=steps[i];
+  $("fxPagesIn").style.maxWidth=FXR.zoom===1?"900px":"none";$("fxPagesIn").style.width=FXR.zoom===1?"":Math.round(FXR.zoom*100)+"%";
+  const t=FXR.task;$("fxPagesIn").querySelectorAll(".fxpg").forEach(d=>{const r=d.getBoundingClientRect();if(r.bottom>-800&&r.top<innerHeight+800)fxDraw(d,t)});
+}
+function fxrClose(){FXR.task++;if(FXR.obs){FXR.obs.disconnect();FXR.obs=null}if(FXR.doc){try{FXR.doc.destroy()}catch(e){}FXR.doc=null}FXR.course=null;$("fxPagesIn").innerHTML=""}
+$("fxrBack").onclick=()=>showTab("fxlearn");$("fxrIn").onclick=()=>fxZoom(1);$("fxrOut").onclick=()=>fxZoom(-1);
+{const f=showTab;showTab=function(t){f.apply(this,arguments);
+  ["fxhub","fxlearn","fxread"].forEach(x=>$("t-"+x).classList.toggle("hide",x!==t));
+  if(t==="fxlearn"&&!$("fxCourseList").children.length)fxCourses();
+  if(t!=="fxread"&&FXR.doc)fxrClose()}}
 loadUI();refresh();openDB().then(dayLoad);connectPublic();
 loadBotList();renderBotList();renderBotPanel();
 $("botSearch").addEventListener("input",renderBotList);
