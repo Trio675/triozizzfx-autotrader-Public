@@ -871,11 +871,11 @@ async function openTrade(t){
   F("fRiskL").textContent="Risked ("+cur()+")";F("fPnlL").textContent="Net P&L ("+cur()+")";
   const now=new Date();const d=t||{date:S.view==="notes"&&S.noteDay?S.noteDay:ymd(now),time:pad(now.getHours())+":"+pad(now.getMinutes()),symbol:"",market:"Forex",dir:"Buy",source:sourcesList()[0]||"Manual",account:S.acct||S.settings.accounts[0]?.name,setup:"",session:"London",entry:"",sl:"",tp:"",exit:"",lots:"",risk:+(curBal()*S.settings.riskPct/100).toFixed(2),pnl:"",grade:"B",emotion:"Calm",followed:true,mistakes:[],notes:"",link:""};
   F("mTitle").textContent=readOnly?"Example trade (log your own to replace these)":S.editing?"Edit trade":"Log trade";
-  F("fDate").value=d.date;F("fTime").value=d.time||"";F("fSym").value=d.symbol;F("fMarket").value=d.market;F("fDir").value=d.dir;F("fSrc").value=d.source;F("fAcct").value=acctOf(d);
+  F("fDate").value=d.date;F("fTime").value=d.time?fmtT(d.time):"";timeBoxMode();F("fSym").value=d.symbol;F("fMarket").value=d.market;F("fDir").value=d.dir;F("fSrc").value=d.source;F("fAcct").value=acctOf(d);
   F("fSetup").value=d.setup||"";F("fSession").innerHTML=sessOptions(d.session);F("fSession").value=d.session;
   const rules=S.settings.rules||[],skipped=(d.mistakes||[]).filter(m=>m.startsWith("Skipped rule: ")).map(m=>m.slice(14));
   F("fCheckW").hidden=!rules.length;F("fCheck").innerHTML=rules.map((r,i)=>`<label class="chk"><input type="checkbox" value="${i}"${t&&!skipped.includes(r)?" checked":""}><span>${esc(r)}</span></label>`).join("");
-  F("fPnl").dataset.auto=t?"0":"1";F("fPlan").dataset.autoNo=t?"":"1";const stamp=Date.now().toString(36);
+  F("fPnl").dataset.auto=t?"0":"1";F("fPlan").dataset.autoNo=t?"":"1";F("fRisk").dataset.auto=t?"0":"1";F("fMarket").dataset.manual="";F("fSession").dataset.manual="";const stamp=Date.now().toString(36);
   document.querySelectorAll("#tradeForm input:not([type=file]):not([type=checkbox]):not([type=date]):not([type=time])").forEach(i=>{i.setAttribute("autocomplete","off");i.setAttribute("name",i.id+"_"+stamp)});
   [["fEntry","entry"],["fSL","sl"],["fTP","tp"],["fExit","exit"],["fLots","lots"],["fRisk","risk"],["fPnl","pnl"]].forEach(([i,k])=>F(i).value=d[k]??"");
   F("fGrade").value=d.grade||"B";F("fEmo").value=d.emotion||"Calm";F("fPlan").value=d.followed===false?"0":"1";
@@ -885,6 +885,7 @@ async function openTrade(t){
   F("fShotImg").hidden=true;F("fShotClear").hidden=!shotPath;
   if(shotPath){Store.shotUrl(shotPath).then(u=>{if(u&&!shotBlob&&!shotRemoved){F("fShotImg").src=u;F("fShotImg").hidden=false}})}
   S.keepMist=(d.mistakes||[]).filter(m=>!MISTAKES.includes(m)&&!m.startsWith("Skipped rule: "));
+  if(!t)autoFill("fTime");riskHint();
   preview();F("ov").classList.add("open");setTimeout(()=>F(S.editing?"fPnl":"fSym").focus(),30);
 }
 function closeTrade(){F("ov").classList.remove("open");S.editing=null}
@@ -902,8 +903,54 @@ function preview(){
 function sessOptions(sel){const st=sessState();const h=k=>sessRange(st.rows.find(r=>r.s.key===k));const o=st.ov.find(x=>x.a==="London");
   const L=[["Sydney",h("Sydney")],["Tokyo",h("Tokyo")],["London",h("London")],["New York",h("New York")],["London/NY overlap",o&&o.open?fmtEAT(o.open)+" – "+fmtEAT(o.close):""],["24/7 (synthetic)",""]];
   if(sel&&!L.some(x=>x[0]===sel))L.unshift([sel,""]);return L.map(([v,hh])=>`<option value="${esc(v)}">${esc(v)}${hh?" ("+hh.replace(/ – /g,"–")+")":""}</option>`).join("")}
+
+/* ---------- time box (follows the 12/24-hour setting) ---------- */
+function parseTime(v){v=String(v||"").trim().toLowerCase().replace(/\s+/g," ");if(!v)return null;
+  const ap=/(a|p)\.?\s*m?\.?$/.exec(v);let core=v.replace(/(a|p)\.?\s*m?\.?$/,"").trim();let hh,mm;
+  let m=/^(\d{1,2})[:.,h ](\d{1,2})$/.exec(core);if(m){hh=+m[1];mm=+m[2]}
+  else if(/^\d{3,4}$/.test(core)){hh=+core.slice(0,-2);mm=+core.slice(-2)}
+  else if(/^\d{1,2}$/.test(core)){hh=+core;mm=0}else return null;
+  if(ap){if(hh<1||hh>12)return null;hh=hh%12+(ap[1]==="p"?12:0)}
+  if(!(hh>=0&&hh<24&&mm>=0&&mm<60))return null;return pad(hh)+":"+pad(mm)}
+function timeBoxMode(){const t=F("fTime");t.placeholder=h12()?"2:30 pm":"14:30";t.setAttribute("inputmode",h12()?"text":"decimal");
+  F("fTimeL").textContent=h12()?"Time (12-hour)":"Time (24-hour)"}
+/* ---------- market type from the symbol ---------- */
+const CCY=["USD","EUR","GBP","JPY","AUD","NZD","CAD","CHF","SEK","NOK","DKK","SGD","HKD","ZAR","MXN","TRY","PLN","CZK","HUF","CNH","CNY","KES","INR","THB","RUB","ILS","BRL"];
+function guessMarket(raw,strict){const s=String(raw||"").trim().toUpperCase();if(!s)return null;const c=s.replace(/[^A-Z0-9]/g,"");
+  if(/VOLATILITY|\bVIX ?\d|^V\d|BOOM|CRASH|STEP|JUMP|RANGE BREAK|DRIFT|\bDEX|^R_\d|^1HZ|BULL MARKET|BEAR MARKET|SKEW|HYBRID|TREK|MULTI STEP|SPIKE|SYNTH/.test(s))return "Synthetic";
+  if(/^(XAU|XAG|XPT|XPD|XCU)|GOLD|SILVER|PLATINUM|PALLADIUM|COPPER/.test(c))return "Metals";
+  if(/^(BTC|ETH|LTC|XRP|SOL|ADA|DOGE|BNB|DOT|LINK|AVAX|MATIC|POL|SHIB|TRX|XLM|BCH|TON|USDT|UNI|ATOM|XMR|EOS|NEAR|APT|PEPE)|BITCOIN|ETHEREUM|CRYPTO/.test(c))return "Crypto";
+  if(/^(US30|US100|US500|US2000|USTEC|USTECH|NAS100|NAS|NDX|NQ|SPX|SP500|SPX500|DJ30|DJI|DOW|WS30|GER30|GER40|DE30|DE40|DAX|UK100|FTSE|JP225|JPN225|NIKKEI|NI225|HK50|HSI|AUS200|ASX|FRA40|CAC|EU50|EUSTX50|ESTX50|STOXX|CHINA50|CN50|CHINAH|USDX|DXY|SWI20|ES35|SPA35|IT40|NETH25)/.test(c))return "Indices";
+  const six=c.replace(/^([A-Z]{6}).*$/,"$1");if(c.length>=6&&CCY.includes(six.slice(0,3))&&CCY.includes(six.slice(3,6)))return "Forex";
+  if(/USOIL|UKOIL|WTI|BRENT|OIL|NGAS|NATGAS|GAS/.test(c))return null;
+  if(/^#|\.(US|NAS|NYSE|UK|DE)$|_US$/.test(s))return "Stocks";if(!strict&&/^[A-Z]{1,5}$/.test(c))return "Stocks";return null}
+/* the instrument (contract size, pip) for a typed symbol, so gold, GOLD, XAUUSD.m and US100 all work */
+const INS_ALIAS={GOLD:"XAUUSD",SILVER:"XAGUSD",US100:"NAS100",USTEC:"NAS100",NDX:"NAS100",DJ30:"US30",WS30:"US30",DOW:"US30",BTC:"BTCUSD",BITCOIN:"BTCUSD",ETH:"ETHUSD"};
+function insFor(raw){const s=String(raw||"").trim().toUpperCase();if(!s)return null;let i=INS.find(x=>!x.custom&&x.s.toUpperCase()===s);if(i)return i;
+  const c=s.replace(/[^A-Z0-9]/g,"");if(INS_ALIAS[c])return INS.find(x=>x.s===INS_ALIAS[c]);
+  return INS.find(x=>!x.custom&&x.base!=="SYN"&&x.s.length>=4&&c.startsWith(x.s))||null}
+/* the session a trade time falls in (Kenya time); London + New York both open → the overlap */
+function sessionFor(date,time,market){if(market==="Synthetic")return "24/7 (synthetic)";if(!date||!time)return null;
+  const ms=tradeMs({date,time});const open=sessionTimes(ms).filter(x=>x.open<=ms&&ms<x.close).map(x=>x.s.key);
+  if(open.includes("London")&&open.includes("New York"))return "London/NY overlap";return sessionAt(ms)||null}
+/* money at risk from entry, stop loss and lot size */
+function riskCalc(){const ins=insFor(F("fSym").value);const e=num(F("fEntry").value),sl=num(F("fSL").value),l=num(F("fLots").value);
+  if(!ins||e==null||sl==null||!(l>0)||e===sl)return null;const qf=quoteUSD(ins,e,null);if(qf==null)return {need:convNeed(ins)&&convNeed(ins).pair,ins};
+  const dist=Math.abs(e-sl);return {ins,risk:+(dist*ins.contract*qf*l).toFixed(2),pips:dist/ins.pip}}
+function autoFill(id){let mk=false;
+  if((id==="fSym"||id==="fSym!")&&F("fMarket").dataset.manual!=="1"){const m=guessMarket(F("fSym").value,id==="fSym");if(m&&F("fMarket").value!==m){F("fMarket").value=m;mk=true}}
+  if((mk||["fTime","fDate","fMarket"].includes(id))&&F("fSession").dataset.manual!=="1"){const tm=parseTime(F("fTime").value);const s=sessionFor(F("fDate").value,tm,F("fMarket").value);
+    if(s){if(![...F("fSession").options].some(o=>o.value===s))F("fSession").insertAdjacentHTML("afterbegin",`<option value="${esc(s)}">${esc(s)}</option>`);F("fSession").value=s}}
+  if(["fSym","fEntry","fSL","fLots"].includes(id)&&F("fRisk").dataset.auto==="1"){const r=riskCalc();if(r&&r.risk!=null)F("fRisk").value=r.risk.toFixed(2)}
+  riskHint()}
+function riskHint(){const el=F("fRiskHint");if(!el)return;const r=riskCalc();
+  if(readOnly||!r){el.hidden=true;return}
+  if(r.need){el.innerHTML=`To work out the risk on ${esc(r.ins.s)} the journal needs the ${esc(r.need)} rate, so type the amount risked.`;el.hidden=false;return}
+  const typed=num(F("fRisk").value);
+  el.innerHTML=F("fRisk").dataset.auto==="1"?`Risk filled in: <b>${cur()}${r.risk.toFixed(2)}</b> (stop ${fx(r.pips,1)} ${esc(r.ins.unit.split(" ")[0])} away). You can type over it.`
+    :`Calculated risk ${cur()}${r.risk.toFixed(2)} from entry, stop loss and lot size; you entered ${typed==null?"nothing":cur()+typed.toFixed(2)}.`;el.hidden=false}
 /* win/loss and profit from direction, entry, exit and lots */
-function autoCalc(){const raw=F("fSym").value.trim().toUpperCase();const ins=INS.find(i=>!i.custom&&i.s.toUpperCase()===raw)||INS.find(i=>!i.custom&&i.s.length===6&&raw.replace(/[^A-Z]/g,"").startsWith(i.s));
+function autoCalc(){const ins=insFor(F("fSym").value);
   const e=num(F("fEntry").value),x=num(F("fExit").value),l=num(F("fLots").value);if(e==null||x==null)return null;const sg=F("fDir").value==="Buy"?1:-1;const mv=sg*(x-e);
   const r={win:mv>0,flat:mv===0,ins};if(!ins||!(l>0))return r;r.pips=mv/ins.pip;const qf=quoteUSD(ins,x,null);if(qf==null){r.need=convNeed(ins)&&convNeed(ins).pair;return r}
   r.pnl=+(mv*ins.contract*qf*l).toFixed(2);return r}
@@ -926,7 +973,14 @@ F("fShot").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)r
   try{shotBlob=await compress(f);shotRemoved=false;F("fShotImg").src=URL.createObjectURL(shotBlob);F("fShotImg").hidden=false;F("fShotClear").hidden=false;F("fShotName").textContent=f.name}catch(x){toast("That image couldn't be read. Try a PNG or JPG.")}});
 F("fShotClear").onclick=()=>{shotBlob=null;shotRemoved=true;F("fShotImg").hidden=true;F("fShotClear").hidden=true;F("fShotName").textContent="";F("fShot").value=""};
 F("tradeForm").addEventListener("input",e=>{const id=e.target.id;if(id==="fPnl")F("fPnl").dataset.auto="0";else if(id==="fPlan")F("fPlan").dataset.autoNo="";
-  else if(["fSym","fDir","fEntry","fExit","fLots"].includes(id))F("fPnl").dataset.auto="1"});
+  else if(["fSym","fDir","fEntry","fExit","fLots"].includes(id))F("fPnl").dataset.auto="1";
+  if(id==="fRisk")F("fRisk").dataset.auto=F("fRisk").value.trim()?"0":"1";else if(["fSym","fEntry","fSL","fLots"].includes(id))F("fRisk").dataset.auto="1";
+  if(id==="fMarket")F("fMarket").dataset.manual="1";if(id==="fSession")F("fSession").dataset.manual="1";
+  if(!readOnly)autoFill(id)});
+F("tradeForm").addEventListener("change",e=>{const id=e.target.id;
+  if(id==="fMarket"){F("fMarket").dataset.manual="1";autoFill("fMarket")}else if(id==="fSession")F("fSession").dataset.manual="1";
+  else if(id==="fDate")autoFill("fDate");else if(id==="fSym"&&!readOnly)autoFill("fSym!");
+  else if(id==="fTime"){const tm=parseTime(F("fTime").value);if(tm)F("fTime").value=fmtT(tm)}});
 F("tradeForm").addEventListener("input",preview);
 F("tradeForm").addEventListener("submit",async ev=>{
   ev.preventDefault();if(readOnly)return;
@@ -935,7 +989,8 @@ F("tradeForm").addEventListener("submit",async ev=>{
   if(!sym)return F("fErr").textContent="Enter the symbol, e.g. EURUSD or Volatility 75 Index.";
   if(pnl==null)return F("fErr").textContent="Enter the net P&L from your platform, e.g. -1.00 or 2.40.";
   const id=S.editing||uuid();
-  const t={id,date:F("fDate").value,time:F("fTime").value,symbol:sym,market:F("fMarket").value,dir:F("fDir").value,source:F("fSrc").value,account:F("fAcct").value,
+  const tm=parseTime(F("fTime").value);if(F("fTime").value.trim()&&!tm)return F("fErr").textContent=h12()?"Type the time like 2:30 pm.":"Type the time like 14:30 (24-hour).";
+  const t={id,date:F("fDate").value,time:tm||"",symbol:sym,market:F("fMarket").value,dir:F("fDir").value,source:F("fSrc").value,account:F("fAcct").value,
     setup:F("fSetup").value.trim(),session:F("fSession").value,entry:num(F("fEntry").value),sl:num(F("fSL").value),tp:num(F("fTP").value),exit:num(F("fExit").value),
     lots:num(F("fLots").value),risk:num(F("fRisk").value),pnl,grade:F("fGrade").value,emotion:F("fEmo").value,followed:F("fPlan").value==="1",
     mistakes:[...document.querySelectorAll("#fMistakes input:checked")].map(c=>c.value).concat(S.keepMist||[],[...document.querySelectorAll("#fCheck input:not(:checked)")].map(c=>"Skipped rule: "+(S.settings.rules[+c.value]||""))),notes:F("fNotes").value.trim(),link:F("fLink").value.trim(),shot:shotRemoved?"":shotPath};
@@ -1109,7 +1164,7 @@ function vNotes(){
   return headHTML("Notes",`One page per day. ${pages.length} page${pages.length===1?"":"s"} written`,nav)+`
   <div class="grid notesgrid">
     <div class="card notepage"><div class="nphead"><h2>${esc(label)}</h2><span class="flat mono">Page ${pages.filter(k=>k<day).length+1}</span></div>
-      <textarea class="input notebody" id="noteBody" data-day="${day}" placeholder="What did you see in the market today? What did you do and why, what worked, what you lost, and what you'll change tomorrow.">${esc(S.notes[day]||"")}</textarea>
+      <textarea class="input notebody" id="noteBody" data-nday="${day}" placeholder="What did you see in the market today? What did you do and why, what worked, what you lost, and what you'll change tomorrow.">${esc(S.notes[day]||"")}</textarea>
       <div class="npfoot"><span class="sub" id="noteSaved">${S.notes[day]?"Saved":"Saves as you type"}</span><span class="inline">${prevNote?`<button class="btn sm ghost" data-noteday="${prevNote}">‹ Previous page</button>`:""}${nextNote?`<button class="btn sm ghost" data-noteday="${nextNote}">Next page ›</button>`:""}</span></div></div>
     <div class="card"><h2>This day's trades</h2>
       ${ts.length?`<div class="calcout" style="margin-top:0;margin-bottom:10px"><div><small>Net</small><b class="${cls(s.net)}">${money(s.net)}</b></div><div><small>Trades</small><b>${s.n}</b></div><div><small>Win rate</small><b>${pct(s.wr)}</b></div></div>
@@ -1298,7 +1353,7 @@ F("main").addEventListener("click",async e=>{
 });
 F("main").addEventListener("input",e=>{
   const id=e.target.id;
-  if(id==="noteBody"){noteQueue(e.target.dataset.day,e.target.value);return}
+  if(id==="noteBody"){noteQueue(e.target.dataset.nday,e.target.value);return}
   if(id==="tq"){S.tf.q=e.target.value;const pos=e.target.selectionStart;render();const q=F("tq");q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}
   const tool=e.target.closest("[data-tool]");if(tool)runTool(tool.dataset.tool);
 });
@@ -1308,7 +1363,7 @@ F("main").addEventListener("change",e=>{
   if(id==="tsrc"){S.tf.src=v;render()}else if(id==="tres"){S.tf.res=v;render()}
   else if(id==="weekNote"){const k=isoWeek(new Date());if((S.weeks[k]||"")===v)return;S.weeks[k]=v;Store.saveWeek(k,v).then(()=>{const s=F("weekSaved");if(s)s.textContent="Saved."}).catch(saveErr)}
   else if(id==="imp"&&e.target.files[0])importFile(e.target.files[0]);
-  else if(id==="noteBody"){noteQueue(e.target.dataset.day,v);noteSaveNow()}
+  else if(id==="noteBody"){noteQueue(e.target.dataset.nday,v);noteSaveNow()}
   else if(id==="aType"){F("propF").hidden=v!=="Funded";const l=document.querySelector("label[for=aStart]");if(l)l.textContent=v==="Funded"?"Account size":"Starting balance"}
   else if(id==="aFirm"){F("aFirmOW").hidden=v!=="__other";if(v==="__other")F("aFirmO").focus()}
   else if(id==="sClock"){S.settings.clock=v==="12"?"12":"24";saveSettings().then(()=>toast("Saved")).catch(saveErr)}

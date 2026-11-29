@@ -57,7 +57,7 @@
     <div class="mh"><h2 id="mTitle">Log trade</h2><button type="button" class="btn ghost sm" id="mClose">Close</button></div>
     <div class="form">
       <div class="f"><label for="fDate">Date</label><input class="input" type="date" id="fDate" required></div>
-      <div class="f"><label for="fTime">Time</label><input class="input" type="time" id="fTime"></div>
+      <div class="f"><label for="fTime" id="fTimeL">Time</label><input class="input mono" id="fTime" autocomplete="off" spellcheck="false"></div>
       <div class="f"><label for="fSym">Symbol</label><input class="input" id="fSym" list="symList" placeholder="EURUSD" autocomplete="off"></div>
       <div class="f"><label for="fMarket">Market</label><select class="input" id="fMarket"><option>Forex</option><option>Synthetic</option><option>Metals</option><option>Crypto</option><option>Indices</option><option>Stocks</option></select></div>
       <div class="f"><label for="fDir">Direction</label><select class="input" id="fDir"><option>Buy</option><option>Sell</option></select></div>
@@ -75,6 +75,7 @@
       <div class="f"><label for="fGrade">Setup grade</label><select class="input" id="fGrade"><option>A</option><option selected>B</option><option>C</option></select></div>
       <div class="f full preview" id="fPreview"></div>
       <div class="f full autopnl" id="fAuto" hidden></div>
+      <div class="f full autopnl" id="fRiskHint" hidden></div>
       <div class="f"><label for="fEmo">Mindset</label><select class="input" id="fEmo"><option>Calm</option><option>Confident</option><option>Hesitant</option><option>FOMO</option><option>Revenge</option><option>Tired</option></select></div>
       <div class="f"><label for="fPlan">Followed my plan?</label><select class="input" id="fPlan"><option value="1">Yes</option><option value="0">No</option></select></div>
       <div class="f full" id="fCheckW"><label>Checklist: tick each rule you followed on this trade</label><div class="checklist" id="fCheck"></div></div>
