@@ -58,7 +58,7 @@
     <div class="form">
       <div class="f"><label for="fDate">Date</label><input class="input" type="date" id="fDate" required></div>
       <div class="f"><label for="fTime" id="fTimeL">Time</label><input class="input mono" id="fTime" autocomplete="off" spellcheck="false"></div>
-      <div class="f"><label for="fSym">Symbol</label><input class="input" id="fSym" list="symList" placeholder="EURUSD" autocomplete="off"></div>
+      <div class="f"><label for="fSym">Symbol</label><div class="symwrap"><input class="input" id="fSym" placeholder="EURUSD" autocomplete="off" spellcheck="false"><button type="button" class="symbtn" id="fSymBtn" aria-label="Show all symbols" tabindex="-1">▾</button><div class="symdd" id="fSymDD" hidden></div></div></div>
       <div class="f"><label for="fMarket">Market</label><select class="input" id="fMarket"><option>Forex</option><option>Synthetic</option><option>Metals</option><option>Crypto</option><option>Indices</option><option>Stocks</option></select></div>
       <div class="f"><label for="fDir">Direction</label><select class="input" id="fDir"><option>Buy</option><option>Sell</option></select></div>
       <div class="f"><label for="fAcct">Trading account</label><select class="input" id="fAcct"></select></div>

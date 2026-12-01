@@ -850,7 +850,7 @@ function render(){
   F("moreBtn").setAttribute("aria-current",["plan","setup","sessions","notes"].includes(S.view)?"page":"false");
   F("main").innerHTML=VIEWS[S.view]();
   if(S.view==="tools")runAllTools();
-  const syms=[...new Set([...S.trades.map(t=>t.symbol),...INS.filter(i=>!i.custom).map(i=>i.s)])];F("symList").innerHTML=syms.map(s=>`<option value="${esc(s)}">`).join("");
+  const syms=[...new Set([...S.trades.map(t=>t.symbol),...INS.filter(i=>!i.custom).map(i=>i.s)])];F("symList").innerHTML=syms.map(s=>`<option value="${esc(s)}">`).join("");S.symAll=syms;
   const sets=[...new Set(S.trades.map(t=>t.setup).filter(Boolean))];F("setupList").innerHTML=sets.map(s=>`<option value="${esc(s)}">`).join("");
 }
 function go(v){if(!VIEWS[v])v="dashboard";if(S.view==="notes"&&v!=="notes")noteSaveNow();if(v!=="setup")S.editAcct=null;S.view=v;F("sheet").hidden=true;if(location.hash!=="#"+v){try{history.replaceState(null,"","#"+v)}catch(e){}}render();window.scrollTo(0,0)}
@@ -864,7 +864,7 @@ function saveErr(e){toast(friendly(e))}
    ===================================================================== */
 F("fMistakes").innerHTML=MISTAKES.map((m,i)=>`<label class="chip"><input type="checkbox" value="${esc(m)}" id="fm${i}"><span>${esc(m)}</span></label>`).join("");
 let readOnly=false,shotBlob=null,shotPath="",shotRemoved=false;
-async function openTrade(t){
+async function openTrade(t){symHide();
   readOnly=!!(t&&S.sample);S.editing=t&&!S.sample?t.id:null;shotBlob=null;shotRemoved=false;shotPath=t&&t.shot||"";
   F("fSrc").innerHTML=sourcesList().map(s=>`<option>${esc(s)}</option>`).join("");
   F("fAcct").innerHTML=S.settings.accounts.map(a=>`<option>${esc(a.name)}</option>`).join("");
@@ -925,10 +925,8 @@ function guessMarket(raw,strict){const s=String(raw||"").trim().toUpperCase();if
   if(/USOIL|UKOIL|WTI|BRENT|OIL|NGAS|NATGAS|GAS/.test(c))return null;
   if(/^#|\.(US|NAS|NYSE|UK|DE)$|_US$/.test(s))return "Stocks";if(!strict&&/^[A-Z]{1,5}$/.test(c))return "Stocks";return null}
 /* the instrument (contract size, pip) for a typed symbol, so gold, GOLD, XAUUSD.m and US100 all work */
-const INS_ALIAS={GOLD:"XAUUSD",SILVER:"XAGUSD",US100:"NAS100",USTEC:"NAS100",NDX:"NAS100",DJ30:"US30",WS30:"US30",DOW:"US30",BTC:"BTCUSD",BITCOIN:"BTCUSD",ETH:"ETHUSD"};
-function insFor(raw){const s=String(raw||"").trim().toUpperCase();if(!s)return null;let i=INS.find(x=>!x.custom&&x.s.toUpperCase()===s);if(i)return i;
-  const c=s.replace(/[^A-Z0-9]/g,"");if(INS_ALIAS[c])return INS.find(x=>x.s===INS_ALIAS[c]);
-  return INS.find(x=>!x.custom&&x.base!=="SYN"&&x.s.length>=4&&c.startsWith(x.s))||null}
+function insFor(raw){const s=String(raw||"").trim().toUpperCase();if(!s)return null;
+  return INS.find(i=>!i.custom&&i.s.toUpperCase()===s)||INS.find(i=>!i.custom&&i.s.length===6&&s.replace(/[^A-Z]/g,"").startsWith(i.s))||null}
 /* the session a trade time falls in (Kenya time); London + New York both open → the overlap */
 function sessionFor(date,time,market){if(market==="Synthetic")return "24/7 (synthetic)";if(!date||!time)return null;
   const ms=tradeMs({date,time});const open=sessionTimes(ms).filter(x=>x.open<=ms&&ms<x.close).map(x=>x.s.key);
@@ -949,13 +947,26 @@ function riskHint(){const el=F("fRiskHint");if(!el)return;const r=riskCalc();
   const typed=num(F("fRisk").value);
   el.innerHTML=F("fRisk").dataset.auto==="1"?`Risk filled in: <b>${cur()}${r.risk.toFixed(2)}</b> (stop ${fx(r.pips,1)} ${esc(r.ins.unit.split(" ")[0])} away). You can type over it.`
     :`Calculated risk ${cur()}${r.risk.toFixed(2)} from entry, stop loss and lot size; you entered ${typed==null?"nothing":cur()+typed.toFixed(2)}.`;el.hidden=false}
+/* Symbol list: the arrow always shows every symbol; typing narrows it */
+function symShow(all){const dd=F("fSymDD"),q=F("fSym").value.trim().toUpperCase(),L=(S.symAll||[]).filter(s=>s&&(all||!q||s.toUpperCase().includes(q))).slice(0,200);
+  if(!L.length||readOnly){dd.hidden=true;return}dd.innerHTML=L.map(s=>`<button type="button" data-sym="${esc(s)}"${s.toUpperCase()===q?' class="on"':""}>${esc(s)}</button>`).join("");dd.hidden=false;dd.dataset.all=all?"1":"";
+  const on=dd.querySelector(".on");if(on)on.scrollIntoView({block:"nearest"})}
+function symHide(){const dd=F("fSymDD");if(dd)dd.hidden=true}
+F("fSymBtn").addEventListener("mousedown",e=>e.preventDefault());
+F("fSymBtn").addEventListener("click",()=>{const dd=F("fSymDD");if(!dd.hidden&&dd.dataset.all==="1"){symHide();return}F("fSym").focus();symShow(true)});
+F("fSymDD").addEventListener("mousedown",e=>e.preventDefault());
+F("fSymDD").addEventListener("click",e=>{const b=e.target.closest("[data-sym]");if(!b)return;const i=F("fSym");i.value=b.dataset.sym;S.symPick=true;
+  i.dispatchEvent(new Event("input",{bubbles:true}));i.dispatchEvent(new Event("change",{bubbles:true}));S.symPick=false;symHide()});
+F("fSym").addEventListener("input",()=>{if(!S.symPick&&document.activeElement===F("fSym"))symShow(false)});
+F("fSym").addEventListener("blur",()=>setTimeout(symHide,120));
+F("fSym").addEventListener("keydown",e=>{if(e.key==="Escape"&&!F("fSymDD").hidden){e.stopPropagation();symHide()}else if(e.key==="ArrowDown"&&F("fSymDD").hidden)symShow(true)});
 /* win/loss and profit from direction, entry, exit and lots */
 function autoCalc(){const ins=insFor(F("fSym").value);
   const e=num(F("fEntry").value),x=num(F("fExit").value),l=num(F("fLots").value);if(e==null||x==null)return null;const sg=F("fDir").value==="Buy"?1:-1;const mv=sg*(x-e);
   const r={win:mv>0,flat:mv===0,ins};if(!ins||!(l>0))return r;r.pips=mv/ins.pip;const qf=quoteUSD(ins,x,null);if(qf==null){r.need=convNeed(ins)&&convNeed(ins).pair;return r}
   r.pnl=+(mv*ins.contract*qf*l).toFixed(2);return r}
 function autoPnlUI(){const box=F("fAuto");if(!box)return;const r=autoCalc();if(!r||readOnly){box.hidden=true;return}
-  const pf=F("fPnl");if(r.pnl!=null&&(pf.dataset.auto==="1"||pf.value.trim()==="")){pf.value=r.pnl.toFixed(2);pf.dataset.auto="1"}
+  const pf=F("fPnl");if(r.pnl!=null&&pf.dataset.auto==="1"){pf.value=r.pnl.toFixed(2)}
   const typed=num(pf.value);const res=r.flat?`<b class="flat">BREAK-EVEN</b>`:r.win?`<b class="pos">WIN</b>`:`<b class="neg">LOSS</b>`;
   let msg="";if(r.pnl!=null)msg=pf.dataset.auto==="1"?`Profit filled in: <b class="${cls(r.pnl)}">${money(r.pnl)}</b>${r.pips!=null?" ("+(r.pips>0?"+":"")+fx(r.pips,1)+" "+esc(r.ins.unit.split(" ")[0])+")":""}. Change it if MT5 shows commission or swap.`:`Calculated ${money(r.pnl)}; you entered ${typed==null?"nothing":money(typed)}${typed!=null&&Math.abs(typed-r.pnl)>0.005?(Math.abs(typed-r.pnl)<=Math.max(1,Math.abs(r.pnl)*.1)?" (difference "+money(typed-r.pnl)+", usually commission or swap)":". That doesn't match the prices: check the entry, exit and lot size"):""}.`;
   else if(r.need)msg=`To work out the profit on ${esc(r.ins.s)} the journal needs the ${esc(r.need)} rate, so type the P&amp;L from MT5.`;
@@ -972,9 +983,10 @@ async function compress(file){
 F("fShot").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
   try{shotBlob=await compress(f);shotRemoved=false;F("fShotImg").src=URL.createObjectURL(shotBlob);F("fShotImg").hidden=false;F("fShotClear").hidden=false;F("fShotName").textContent=f.name}catch(x){toast("That image couldn't be read. Try a PNG or JPG.")}});
 F("fShotClear").onclick=()=>{shotBlob=null;shotRemoved=true;F("fShotImg").hidden=true;F("fShotClear").hidden=true;F("fShotName").textContent="";F("fShot").value=""};
-F("tradeForm").addEventListener("input",e=>{const id=e.target.id;if(id==="fPnl")F("fPnl").dataset.auto="0";else if(id==="fPlan")F("fPlan").dataset.autoNo="";
-  else if(["fSym","fDir","fEntry","fExit","fLots"].includes(id))F("fPnl").dataset.auto="1";
-  if(id==="fRisk")F("fRisk").dataset.auto=F("fRisk").value.trim()?"0":"1";else if(["fSym","fEntry","fSL","fLots"].includes(id))F("fRisk").dataset.auto="1";
+F("tradeForm").addEventListener("input",e=>{const id=e.target.id;if(id==="fPnl")F("fPnl").dataset.auto=F("fPnl").value.trim()?"0":"wait";else if(id==="fPlan")F("fPlan").dataset.autoNo="";
+  if(id==="fRisk")F("fRisk").dataset.auto=F("fRisk").value.trim()?"0":"wait";
+  if(["fSym","fDir","fEntry","fExit","fLots"].includes(id)&&F("fPnl").dataset.auto==="wait")F("fPnl").dataset.auto="1";
+  if(["fSym","fEntry","fSL","fLots"].includes(id)&&F("fRisk").dataset.auto==="wait")F("fRisk").dataset.auto="1";
   if(id==="fMarket")F("fMarket").dataset.manual="1";if(id==="fSession")F("fSession").dataset.manual="1";
   if(!readOnly)autoFill(id)});
 F("tradeForm").addEventListener("change",e=>{const id=e.target.id;
